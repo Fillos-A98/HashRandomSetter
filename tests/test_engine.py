@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from hexora.engine import rename, scan
-from hexora.filesystem import Directory
+from hexora_ultimate.engine import rename, scan
+from hexora_ultimate.filesystem import Directory
 
 
 class EngineTests(unittest.TestCase):
@@ -88,7 +88,9 @@ class EngineTests(unittest.TestCase):
         (self.root / (second + ".mp4")).mkdir()
         (self.root / (third + ".mp4")).symlink_to("missing")
         draws = [first, second, third, fourth, fourth, fifth]
-        with patch("hexora.engine.secrets.token_hex", side_effect=draws) as token:
+        with patch(
+            "hexora_ultimate.engine.secrets.token_hex", side_effect=draws
+        ) as token:
             result = rename(scan(self.directory, False))
         self.assertEqual(token.call_count, len(draws))
         self.assertTrue(all(c.args == (8,) for c in token.call_args_list))
@@ -103,7 +105,9 @@ class EngineTests(unittest.TestCase):
         snapshot = scan(self.directory, False)
         collision = self.root / ("0" * 16)
         collision.write_text("keep me")
-        with patch("hexora.engine.secrets.token_hex", side_effect=["0" * 16, "1" * 16]):
+        with patch(
+            "hexora_ultimate.engine.secrets.token_hex", side_effect=["0" * 16, "1" * 16]
+        ):
             result = rename(snapshot)
         self.assertEqual(result.renamed, 1)
         self.assertEqual(collision.read_text(), "keep me")
@@ -139,7 +143,8 @@ class EngineTests(unittest.TestCase):
     def test_permission_failure_is_counted_and_source_remains(self):
         (self.root / "protected").touch()
         with patch(
-            "hexora.engine.move", side_effect=PermissionError(errno.EACCES, "Denied")
+            "hexora_ultimate.engine.move",
+            side_effect=PermissionError(errno.EACCES, "Denied"),
         ):
             result = rename(scan(self.directory, False))
         self.assertEqual((result.renamed, result.failed), (0, 1))
@@ -164,7 +169,7 @@ class EngineTests(unittest.TestCase):
 
     def test_missing_renameat2_fails_closed(self):
         (self.root / "original").touch()
-        with patch("hexora.filesystem._renameat2", None):
+        with patch("hexora_ultimate.filesystem._renameat2", None):
             result = rename(scan(self.directory, False))
         self.assertEqual(result.failed, 1)
         self.assertTrue((self.root / "original").is_file())
@@ -180,7 +185,9 @@ class EngineTests(unittest.TestCase):
         existing = self.root / ("0" * 16)
         existing.write_bytes(b"original")
         snapshot = scan(self.directory, False)
-        with patch("hexora.engine.secrets.token_hex", return_value=existing.name):
+        with patch(
+            "hexora_ultimate.engine.secrets.token_hex", return_value=existing.name
+        ):
             result = rename(snapshot)
         self.assertEqual((result.renamed, result.failed), (0, 1))
         self.assertEqual(existing.read_bytes(), b"original")

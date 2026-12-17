@@ -8,7 +8,7 @@ from prompt_toolkit import PromptSession
 from prompt_toolkit.formatted_text import HTML
 from rich.console import Console
 
-from . import ui
+from . import APP_NAME, ui
 from .engine import scan
 from .filesystem import Directory
 
@@ -108,7 +108,8 @@ def main() -> None:
     ui.banner(console)
     session = PromptSession() if sys.stdin.isatty() and console.is_terminal else None
     prompt = HTML(
-        "<b><ansicyan>hexora</ansicyan></b> <ansibrightblack>\u276f</ansibrightblack> "
+        f"<b><ansicyan>{APP_NAME.lower()}</ansicyan></b> "
+        "<ansibrightblack>\u276f</ansibrightblack> "
     )
     while True:
         try:

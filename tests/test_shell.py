@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 from rich.console import Console
 
-from hexora import __version__, ui
-from hexora.shell import Shell
+from hexora_ultimate import __version__, ui
+from hexora_ultimate.shell import Shell
 
 
 class ShellTests(unittest.TestCase):
@@ -23,6 +23,7 @@ class ShellTests(unittest.TestCase):
         ui.banner(self.shell.console)
         self.assertTrue(self.shell.execute("help"))
         output = self.output.getvalue()
+        self.assertIn("HEXORA.ultimate", output)
         self.assertIn(__version__, output)
         self.assertIn("permanent", output)
         for label, _ in ui.COMMANDS:
@@ -90,7 +91,9 @@ class ShellTests(unittest.TestCase):
     def test_errors_count_toward_progress(self):
         (self.path / "file").touch()
         self.shell.execute(f"select {self.path}")
-        with patch("hexora.engine.move", side_effect=PermissionError("Access denied")):
+        with patch(
+            "hexora_ultimate.engine.move", side_effect=PermissionError("Access denied")
+        ):
             self.shell.execute("rename")
         output = self.output.getvalue()
         for phrase in ("1 / 1", "100%", "0 renamed", "1 failed", "Access denied"):
@@ -101,7 +104,7 @@ class ShellTests(unittest.TestCase):
         ui.banner(console)
         console.print(ui._frame(ui.Result(998, 2), 1248))
         output = self.output.getvalue()
-        self.assertIn("HEXORA", output)
+        self.assertIn("HEXORA.ultimate", output)
         self.assertNotIn("\\n", output)
         self.assertIn("80%", output)
         self.assertIn("1,000 / 1,248  998 renamed  2 failed", output)

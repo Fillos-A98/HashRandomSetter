@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hexora"
+name = "hexora.ultimate"
 dynamic = ["version"]
 description = "An interactive Linux shell for randomizing filenames"
 readme = "README.md"
@@ -11,11 +11,11 @@ requires-python = ">=3.11"
 dependencies = ["rich>=13", "prompt-toolkit>=3.0.38"]
 
 [project.scripts]
-hexora = "hexora.shell:main"
+"hexora.ultimate" = "hexora_ultimate.shell:main"
 
 [tool.setuptools.dynamic]
-version = {attr = "hexora.__version__"}
+version = {attr = "hexora_ultimate.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["hexora"]
+include = ["hexora_ultimate"]

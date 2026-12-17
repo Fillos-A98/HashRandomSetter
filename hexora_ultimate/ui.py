@@ -1,4 +1,4 @@
-"""Rich terminal views for HEXORA."""
+"""Rich terminal views for HEXORA.ultimate."""
 
 from collections.abc import Iterable
 from time import monotonic
@@ -9,16 +9,19 @@ from rich.progress_bar import ProgressBar
 from rich.table import Table
 from rich.text import Text
 
-from . import __version__
+from . import APP_NAME, __version__
 from .engine import Result, Scan, rename
 
-LOGO = r"""
+LOGO = (
+    r"""
     __  __  ______  _  __  ____    ____    ___
    / / / / / ____/ | |/ / / __ \  / __ \  /   |
   / /_/ / / __/    |   / / / / / / /_/ / / /| |
  / __  / / /___   /   | / /_/ / / _, _/ / ___ |
 /_/ /_/ /_____/  /_/|_| \____/ /_/ |_| /_/  |_|
 """.strip("\n")
+    + ".ultimate"
+)
 
 COMMANDS = [
     ("select <path>", "Choose a directory. Quotes are optional."),
@@ -28,24 +31,24 @@ COMMANDS = [
     ("rename", "Permanently rename files immediately."),
     ("clear", "Clear the terminal."),
     ("help", "Show these commands."),
-    ("exit / quit", "Leave HEXORA."),
+    ("exit / quit", f"Leave {APP_NAME}."),
 ]
 
 
 def banner(console: Console) -> None:
     console.print()
-    if console.width >= 50:
+    if console.width >= 58:
         colors = ("#93f5de", "#65e6da", "#44cfd8", "#4fb9e5", "#6599ef")
         for line, color in zip(LOGO.splitlines(), colors, strict=True):
             console.print(Text("  " + line, style=f"bold {color}"))
     else:
-        console.print(f"  [bold cyan]HEXORA[/]  [dim]v{__version__}[/]")
+        console.print(f"  [bold cyan]{APP_NAME}[/]  [dim]v{__version__}[/]")
         console.print("  Random hexadecimal filenames")
         console.print("  [cyan]help[/] for commands")
         console.print("  [yellow]Renaming is permanent.[/]\n")
         return
     console.print(
-        f"\n  [bold cyan]v{__version__}[/]  [dim]//[/]  Random hexadecimal filenames"
+        f"\n  [bold cyan]{APP_NAME}[/]  [dim]v{__version__}[/]\n  Random hexadecimal filenames"
     )
     console.print(
         "  Type [bold cyan]help[/] for commands. [yellow]Renaming is permanent.[/]\n"
@@ -53,7 +56,7 @@ def banner(console: Console) -> None:
 
 
 def heading(console: Console, name: str) -> None:
-    console.print(f"\n  [bold cyan]HEXORA[/] [dim]//[/] [bold]{name}[/]")
+    console.print(f"\n  [bold cyan]{APP_NAME}[/] [dim]//[/] [bold]{name}[/]")
 
 
 def details(console: Console, rows: Iterable[tuple[str, str]]) -> None:

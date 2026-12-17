@@ -1,5 +1,5 @@
 # Build from the local checkout with makepkg -si.
-pkgname=hexora
+pkgname=hexora.ultimate
 pkgver=1.0.0
 pkgrel=1
 pkgdesc="Interactive shell for randomizing filenames with hexadecimal identifiers"
@@ -9,9 +9,9 @@ depends=('python>=3.11' 'python-rich>=13' 'python-prompt_toolkit>=3.0.38')
 makedepends=('python-build' 'python-installer' 'python-setuptools>=68' 'python-wheel')
 
 prepare() {
-    mkdir -p "$srcdir/$pkgname"/{hexora,tests}
+    mkdir -p "$srcdir/$pkgname"/{hexora_ultimate,tests}
     cp "$startdir"/{README.md,pyproject.toml} "$srcdir/$pkgname/"
-    cp "$startdir"/hexora/*.py "$srcdir/$pkgname/hexora/"
+    cp "$startdir"/hexora_ultimate/*.py "$srcdir/$pkgname/hexora_ultimate/"
     cp "$startdir"/tests/*.py "$srcdir/$pkgname/tests/"
 }
 

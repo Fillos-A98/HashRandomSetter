@@ -1,1 +1,1 @@
-"""HEXORA tests."""
+"""HEXORA.ultimate tests."""
