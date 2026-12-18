@@ -1,6 +1,7 @@
 import io
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 
@@ -39,6 +40,54 @@ class ShellTests(unittest.TestCase):
             self.assertTrue(self.shell.execute(f"select {quote}{self.path}{quote}"))
             self.assertEqual(self.shell.directory.path, self.path)
         self.assertIn(str(self.path), self.output.getvalue())
+
+    def test_ls_without_selection_does_not_enable_rename(self):
+        file = self.path / "original.txt"
+        file.touch()
+        with chdir(self.path):
+            self.assertTrue(self.shell.execute("ls"))
+            self.shell.execute("rename")
+        self.assertIsNone(self.shell.directory)
+        self.assertTrue(file.exists())
+        output = self.output.getvalue()
+        self.assertIn(str(self.path), output)
+        self.assertIn("original.txt", output)
+        self.assertIn("Choose a directory first", output)
+
+    def test_ls_shows_one_level_and_escapes_names(self):
+        self.shell.execute(f"select {self.path}")
+        self.shell.execute("recursive on")
+        self.output.seek(0)
+        self.output.truncate()
+        (self.path / ".hidden").touch()
+        (self.path / "[red]a\nb").touch()
+        child = self.path / "a folder"
+        child.mkdir()
+        (child / "nested.txt").touch()
+        (self.path / "alias").symlink_to(child)
+        (self.path / "broken").symlink_to("missing")
+        self.shell.execute("ls")
+        output = self.output.getvalue()
+        for name in (
+            str(self.path),
+            ".hidden",
+            r"[red]a\nb",
+            "a folder/",
+            "alias@",
+            "broken@",
+        ):
+            self.assertIn(name, output)
+        self.assertNotIn("nested.txt", output)
+        self.assertTrue(self.shell.recursive)
+        self.assertEqual(self.shell.directory.path, self.path)
+
+    def test_ls_empty_and_missing_directory(self):
+        self.shell.execute(f"select {self.path}")
+        self.shell.execute("ls")
+        self.assertIn("Empty directory", self.output.getvalue())
+        self.path.rmdir()
+        self.assertTrue(self.shell.execute("ls"))
+        self.assertIn("Cannot list directory", self.output.getvalue())
 
     def test_failed_selection_clears_old_target(self):
         original = self.path / "keep.txt"

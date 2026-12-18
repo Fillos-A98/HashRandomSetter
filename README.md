@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <code>v1.0.0</code> · <code>Python 3.11+</code> · <code>Linux</code> · <code>Arch Linux</code>
+  <code>v1.1.0</code> · <code>Python 3.11+</code> · <code>Linux</code> · <code>Arch Linux</code>
 </p>
 
 ---
@@ -81,6 +81,7 @@ A typical session looks like this:
 
 ```text
 hexora.ultimate ❯ select "~/Videos/Family trip"
+hexora.ultimate ❯ ls
 hexora.ultimate ❯ recursive on
 hexora.ultimate ❯ status
 
@@ -102,6 +103,7 @@ hexora.ultimate ❯ select /home/me/My Videos
 | --- | --- |
 | `help` | Show the available commands. |
 | `select <path>` | Choose the directory to process. Supports relative paths, `~`, spaces, and optional surrounding quotes. |
+| `ls` | Show the selected path and its immediate contents, including hidden entries. A trailing `/` marks directories and `@` marks symlinks. |
 | `recursive on` | Include files in all subdirectories, including hidden directories. |
 | `recursive off` | Process files in the selected directory only. This is the default. |
 | `status` | Rescan and display the selected path, recursion mode, and eligible file count. |
@@ -110,6 +112,9 @@ hexora.ultimate ❯ select /home/me/My Videos
 | `exit`, `quit` | Leave the application. |
 
 If a `select` operation fails, the previous target is cleared rather than retained.
+
+With no selection, `ls` shows the directory where you started HEXORA.ultimate.
+It leaves the rename target unchanged and lists one level even when recursion is on.
 
 ## How filenames are generated
 

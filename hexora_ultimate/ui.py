@@ -1,10 +1,13 @@
 """Rich terminal views for HEXORA.ultimate."""
 
 from collections.abc import Iterable
+from os import DirEntry
 from time import monotonic
 
+from rich.columns import Columns
 from rich.console import Console, Group
 from rich.live import Live
+from rich.padding import Padding
 from rich.progress_bar import ProgressBar
 from rich.table import Table
 from rich.text import Text
@@ -25,6 +28,7 @@ LOGO = (
 
 COMMANDS = [
     ("select <path>", "Choose a directory. Quotes are optional."),
+    ("ls", "Show the current path and list its contents."),
     ("recursive on", "Include all subdirectories."),
     ("recursive off", "Process only this directory (default)."),
     ("status", "Show directory, mode and file count."),
@@ -66,6 +70,25 @@ def details(console: Console, rows: Iterable[tuple[str, str]]) -> None:
     for label, value in rows:
         table.add_row(Text("  " + label), Text(value))
     console.print(table)
+    console.print()
+
+
+def listing(console: Console, path: str, entries: Iterable[DirEntry[str]]) -> None:
+    items = []
+    for entry in sorted(entries, key=lambda item: item.name.casefold()):
+        name = repr(entry.name)[1:-1]
+        if entry.is_symlink():
+            items.append(Text(name + "@", style="magenta"))
+        elif entry.is_dir(follow_symlinks=False):
+            items.append(Text(name + "/", style="bold cyan"))
+        else:
+            items.append(Text(name))
+
+    console.print(Text.assemble(("  Directory   ", "bold cyan"), path))
+    if items:
+        console.print(Padding(Columns(items, padding=(0, 2)), (0, 0, 0, 2)))
+    else:
+        console.print("  [dim]Empty directory[/]")
     console.print()
 
 

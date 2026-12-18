@@ -1,6 +1,6 @@
 # Build from the local checkout with makepkg -si.
 pkgname=hexora.ultimate
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="Interactive shell for randomizing filenames with hexadecimal identifiers"
 arch=('any')

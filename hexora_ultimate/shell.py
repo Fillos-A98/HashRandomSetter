@@ -1,5 +1,6 @@
 """Interactive command loop. All selection and history stay in memory."""
 
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +57,8 @@ class Shell:
                 ui.details(self.console, ui.COMMANDS)
             elif command == "status":
                 self.status()
+            elif command == "ls":
+                self.list_directory()
             elif command == "rename":
                 if self.directory is None:
                     raise ValueError("Choose a directory first with select <path>.")
@@ -83,6 +86,15 @@ class Shell:
             ui.error(self.console, str(error))
         else:
             ui.details(self.console, [("Selected", _display(self.directory))])
+
+    def list_directory(self) -> None:
+        try:
+            # Browsing the working directory must never select it for rename.
+            directory = self.directory or Directory.select(Path.cwd())
+            with directory.open() as fd, os.scandir(fd) as entries:
+                ui.listing(self.console, _display(directory), entries)
+        except OSError as error:
+            ui.error(self.console, f"Cannot list directory — {error.strerror or error}")
 
     def status(self) -> None:
         snapshot = scan(self.directory, self.recursive) if self.directory else None
